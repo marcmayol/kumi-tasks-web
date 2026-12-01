@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#d62828">
+<title>Kumi Tasks</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root {
+  --primary: #d62828; --on-primary: #fff;
+  --primary-container: #ffdad5; --on-primary-container: #410002;
+  --bg: #fffbff; --on-bg: #201a19;
+  --surface-variant: #f5ddda; --on-surface-variant: #534341;
+  --container: #fceeec; --container-high: #f6e6e3;
+  --outline: #857371; --outline-variant: #d8c2be;
+  --error: #ba1a1a; --nav: #fceeec; --nav-pill: #ffdad5;
+  --verde: #e3f6e8; --rojo: #fce4e4;
+  --sombra: 0 1px 2px rgba(0,0,0,.08);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #ff6b5e; --on-primary: #3b0603;
+    --primary-container: #7a1410; --on-primary-container: #ffdad5;
+    --bg: #141212; --on-bg: #ede0de;
+    --surface-variant: #2a2423; --on-surface-variant: #d8c2be;
+    --container: #201b1a; --container-high: #2a2423;
+    --outline: #a08c89; --outline-variant: #534341;
+    --error: #ffb4ab; --nav: #201b1a; --nav-pill: #7a1410;
+    --verde: #16361f; --rojo: #441a1a;
+    --sombra: none;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--on-bg);
+  font: 16px/1.45 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea { font: inherit; color: inherit; }
+.mono { font-family: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace; }
+.oculto { display: none !important; }
+
+/* Estructura */
+.app { max-width: 720px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.barra {
+  position: sticky; top: 0; z-index: 5; background: var(--bg);
+  display: flex; align-items: center; gap: 4px; min-height: 64px;
+  padding: env(safe-area-inset-top) 4px 0 4px;
+}
+.barra h1 { flex: 1; margin: 0 0 0 12px; font-size: 22px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icono-btn {
+  width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  display: grid; place-items: center; color: var(--on-surface-variant);
+}
+.icono-btn:hover { background: color-mix(in srgb, var(--on-bg) 8%, transparent); }
+.icono-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.icono-btn.girando svg { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+main { flex: 1; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
+main.sub { padding-bottom: 40px; }
+
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--nav);
+  display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-in { display: flex; width: 100%; max-width: 720px; }
+.nav button {
+  flex: 1; border: 0; background: none; cursor: pointer; padding: 12px 0 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500;
+  color: var(--on-surface-variant);
+}
+.nav .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.nav svg { width: 24px; height: 24px; fill: currentColor; }
+.nav button[aria-current="page"] { color: var(--on-bg); }
+.nav button[aria-current="page"] .pill { background: var(--nav-pill); color: var(--on-primary-container); }
+
+.fab {
+  position: fixed; z-index: 6; right: max(16px, calc(50% - 344px)); bottom: calc(96px + env(safe-area-inset-bottom));
+  width: 56px; height: 56px; border-radius: 16px; border: 0; cursor: pointer;
+  background: var(--primary-container); color: var(--on-primary-container);
+  box-shadow: 0 3px 6px rgba(0,0,0,.2); display: grid; place-items: center;
+}
+.fab svg { width: 24px; height: 24px; fill: currentColor; }
+
+/* Listas */
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.lista.tareas { gap: 8px; }
+.titular { color: var(--primary); font-size: 14px; font-weight: 500; margin: 8px 0 2px; letter-spacing: .1px; }
+.tarjeta {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%;
+  border: 0; border-radius: 12px; padding: 14px; cursor: pointer;
+  background: var(--container); color: var(--on-bg); box-shadow: var(--sombra);
+}
+.tarjeta.destacada { background: var(--primary-container); color: var(--on-primary-container); }
+.tarjeta:hover { filter: brightness(.97); }
+@media (prefers-color-scheme: dark) { .tarjeta:hover { filter: brightness(1.12); } }
+.etiqueta { font-size: 12px; font-weight: 500; letter-spacing: .5px; }
+.tit-tarjeta { font-size: 16px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pequeno { font-size: 12px; }
+.pequeno.medio { font-weight: 500; }
+.vacio { padding: 48px 16px; text-align: center; color: var(--on-surface-variant); }
+.error { color: var(--error); font-size: 14px; }
+
+/* Detalle */
+.detalle { display: flex; flex-direction: column; gap: 12px; }
+.detalle h2 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
+.tipo-estado { color: var(--primary); font-size: 14px; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--outline-variant); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 500; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rama { font-size: 14px; overflow-wrap: anywhere; }
+.resumen { white-space: pre-wrap; overflow-wrap: anywhere; }
+hr { border: 0; border-top: 1px solid var(--outline-variant); margin: 0; width: 100%; }
+.sub-tit { font-size: 14px; font-weight: 500; }
+.ayuda { font-size: 12px; color: var(--on-surface-variant); }
+
+/* Botones */
+.btn {
+  min-height: 40px; border-radius: 20px; padding: 10px 24px; cursor: pointer; width: 100%;
+  font-size: 14px; font-weight: 500; letter-spacing: .1px; text-align: center; text-decoration: none; display: block;
+}
+.btn.lleno { background: var(--primary); color: var(--on-primary); border: 0; }
+.btn.borde { background: none; color: var(--primary); border: 1px solid var(--outline); }
+.btn.texto { background: none; color: var(--primary); border: 0; width: auto; padding: 10px 12px; align-self: flex-start; }
+.btn:disabled { opacity: .38; cursor: default; }
+.fila { display: flex; gap: 8px; }
+.fila .btn { flex: 1; }
+
+/* Campos */
+.campo { position: relative; }
+.campo textarea, .campo input {
+  width: 100%; border: 1px solid var(--outline); border-radius: 4px; background: transparent;
+  padding: 16px; outline: none; resize: vertical;
+}
+.campo textarea:focus, .campo input:focus { border: 2px solid var(--primary); padding: 15px; }
+.campo label {
+  position: absolute; left: 12px; top: -9px; padding: 0 4px; background: var(--bg);
+  font-size: 12px; color: var(--on-surface-variant);
+}
+.campo:focus-within label { color: var(--primary); }
+
+/* Diff */
+.diff { margin: -16px -16px 0; }
+.diff .resumen-diff { padding: 16px; font-size: 14px; font-weight: 500; }
+.diff .fichero { margin-top: 12px; padding: 8px 12px; background: var(--container-high); color: var(--primary); font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+.diff .linea { padding: 1px 12px; font-size: 12px; line-height: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff .add { background: var(--verde); }
+.diff .del { background: var(--rojo); }
+.diff .bloque { background: var(--container-high); color: var(--on-surface-variant); }
+.cargando { display: grid; place-items: center; padding: 64px; }
+.circulo { width: 40px; height: 40px; border: 4px solid var(--surface-variant); border-top-color: var(--primary); border-radius: 50%; animation: girar .9s linear infinite; }
+
+/* Aviso emergente */
+.snack {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 9;
+  bottom: calc(96px + env(safe-area-inset-bottom)); max-width: calc(100% - 32px);
+  background: #322f2e; color: #f5efed; border-radius: 4px; padding: 14px 16px; font-size: 14px;
+  box-shadow: 0 3px 6px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme: dark) { .snack { background: #ede0de; color: #201a19; } }
+
+/* Candado */
+.candado { min-height: 100%; display: grid; place-items: center; padding: 24px 16px; }
+.candado form { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
+.logo { width: 72px; height: 72px; border-radius: 20px; background: #d62828; display: grid; place-items: center; margin: 0 auto 8px; }
+.logo svg { width: 72px; height: 72px; }
+.candado h1 { margin: 0; text-align: center; font-size: 24px; font-weight: 400; }
+.candado p { margin: 0; text-align: center; color: var(--on-surface-variant); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="candado" class="candado oculto">
+  <form id="form-candado" autocomplete="on">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 108 108"><path fill="none" stroke="#fff" stroke-width="4" d="M38,34h32a4,4 0,0 1,4 4v32a4,4 0,0 1,-4 4h-32a4,4 0,0 1,-4 -4v-32a4,4 0,0 1,4 -4z"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M44,55l7,7l14,-15"/></svg>
+    </div>
+    <h1>Kumi Tasks</h1>
+    <p>Escribe la contraseña para ver los avisos y las tareas de Kumi.</p>
+    <input type="text" name="username" value="marc" autocomplete="username" class="oculto" aria-hidden="true" tabindex="-1">
+    <div class="campo">
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password" autocomplete="current-password" required>
+    </div>
+    <div id="error-candado" class="error oculto">La contraseña no es correcta.</div>
+    <button class="btn lleno" id="btn-entrar" type="submit">Entrar</button>
+  </form>
+</div>
+
+<div id="app" class="app oculto">
+  <header class="barra">
+    <button class="icono-btn oculto" id="btn-volver" aria-label="Volver">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <h1 id="titulo">Kumi · Avisos</h1>
+    <button class="icono-btn" id="btn-refrescar" aria-label="Actualizar">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
+  </header>
+  <main id="contenido"></main>
+  <button class="fab oculto" id="fab" aria-label="Tarea nueva">
+    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+  </button>
+  <nav class="nav" id="nav">
+    <div class="nav-in">
+      <button data-seccion="avisos"><span class="pill"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span>Avisos</button>
+      <button data-seccion="tareas"><span class="pill"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg></span>Tareas</button>
+      <button data-seccion="ajustes"><span class="pill"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span>Ajustes</button>
+    </div>
+  </nav>
+</div>
+
+<div id="snack" class="snack oculto" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+// Clave de n8n cifrada (AES-GCM) con una clave derivada de la contraseña (PBKDF2-SHA256).
+// Mientras no haya servidor propio, la contraseña solo se comprueba aquí, en el navegador.
+const C = window.KUMI;
+const GUARDADA = "kumi-tasks-clave";
+
+const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function abrirCandado(contrasena) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(contrasena), "PBKDF2", false, ["deriveKey"]);
+  const clave = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", hash: "SHA-256", salt: b64(C.sal), iterations: C.iteraciones },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(C.iv) }, clave, b64(C.clave));
+  return new TextDecoder().decode(claro);
+}
+
+// --- Estado ---------------------------------------------------------------
+const E = {
+  clave: leer(GUARDADA),
+  avisos: [], tareas: [], cargando: false, cargado: false, error: null, enviando: false,
+  diff: { id: null, cargando: false, texto: "", error: null },
+  borradores: {},
+};
+
+// --- API ------------------------------------------------------------------
+async function llamar(metodo, ruta, cuerpo) {
+  const r = await fetch(C.base + ruta, {
+    method: metodo,
+    headers: Object.assign({ "X-Kumi-Clave": E.clave }, cuerpo ? { "Content-Type": "application/json" } : {}),
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+  }).catch(() => { throw new Error("No hay conexión con n8n"); });
+  const texto = await r.text();
+  if (r.status === 401 || r.status === 403) throw new Error(`n8n ha rechazado la clave (${r.status})`);
+  if (!r.ok) throw new Error(`n8n respondió ${r.status}: ${texto.slice(0, 200)}`);
+  if (!texto.trim()) throw new Error("El flujo de n8n ha fallado; mira sus ejecuciones");
+  return JSON.parse(texto);
+}
+
+// --- Textos ---------------------------------------------------------------
+const nombreTipo = t => ({ pr: "PR", pregunta: "Pregunta", terminada: "Terminada" }[t] || (t ? t[0].toUpperCase() + t.slice(1) : ""));
+const nombreEstado = e => ({ pendiente: "Pendiente", aprobada: "Aprobada", rechazada: "Rechazada", cambios: "Cambios pedidos", respondida: "Respondida", vista: "Vista" }[e] || e);
+const fechaCorta = iso => (iso || "").slice(0, 16).replace("T", " ");
+const esperaRespuesta = a => a.estado === "pendiente" && a.tipo !== "terminada";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const unir = (...p) => p.filter(x => x && String(x).trim()).join(" · ");
+
+// --- Navegación (con el hash, para que funcione el botón atrás) ------------
+function ruta() {
+  const [seccion, id, extra] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  return { seccion: seccion || "avisos", id, extra };
+}
+const ir = h => { location.hash = h; };
+function volver() {
+  const r = ruta();
+  if (r.seccion === "aviso" && r.extra === "cambios") ir("#aviso/" + encodeURIComponent(r.id));
+  else if (r.seccion === "nueva") ir("#tareas");
+  else ir("#avisos");
+}
+
+// --- Pintar ---------------------------------------------------------------
+const $ = id => document.getElementById(id);
+
+function pintar() {
+  if (!E.clave) { $("app").classList.add("oculto"); $("candado").classList.remove("oculto"); $("contrasena").focus(); return; }
+  $("candado").classList.add("oculto"); $("app").classList.remove("oculto");
+
+  const r = ruta();
+  const aviso = r.seccion === "aviso" ? E.avisos.find(a => a.id === r.id) : null;
+  const enSub = r.seccion === "aviso" || r.seccion === "nueva";
+  const seccion = enSub ? null : (["avisos", "tareas", "ajustes"].includes(r.seccion) ? r.seccion : "avisos");
+
+  $("titulo").textContent =
+    r.seccion === "aviso" && r.extra === "cambios" ? "Cambios" :
+    r.seccion === "aviso" ? ((aviso && aviso.proyecto) || "Aviso") :
+    r.seccion === "nueva" ? "Tarea nueva" :
+    "Kumi · " + { avisos: "Avisos", tareas: "Tareas", ajustes: "Ajustes" }[seccion];
+  document.title = enSub ? $("titulo").textContent + " · Kumi Tasks" : "Kumi Tasks";
+  $("btn-volver").classList.toggle("oculto", !enSub);
+  $("btn-refrescar").classList.toggle("oculto", enSub || seccion === "ajustes");
+  $("btn-refrescar").classList.toggle("girando", E.cargando);
+  $("nav").classList.toggle("oculto", enSub);
+  $("fab").classList.toggle("oculto", seccion !== "tareas");
+  document.querySelectorAll(".nav button").forEach(b => b.setAttribute("aria-current", b.dataset.seccion === seccion ? "page" : "false"));
+  $("contenido").classList.toggle("sub", enSub);
+
+  const m = $("contenido");
+  if (r.seccion === "aviso" && !aviso) {
+    m.innerHTML = E.cargando || !E.cargado ? `<div class="cargando"><div class="circulo"></div></div>` : `<div class="vacio">Este aviso ya no está.</div>`;
+  } else if (aviso && r.extra === "cambios") m.innerHTML = htmlDiff();
+  else if (aviso) { m.innerHTML = htmlAviso(aviso); conectarAviso(aviso); }
+  else if (r.seccion === "nueva") { m.innerHTML = htmlNueva(); conectarNueva(); }
+  else if (seccion === "tareas") m.innerHTML = htmlTareas();
+  else if (seccion === "ajustes") { m.innerHTML = htmlAjustes(); conectarAjustes(); }
+  else m.innerHTML = htmlAvisos();
+}
+
+function htmlAvisos() {
+  if (!E.cargado && E.cargando) return `<div class="cargando"><div class="circulo"></div></div>`;
+  const pend = E.avisos.filter(esperaRespuesta), resto = E.avisos.filter(a => !esperaRespuesta(a));
+  const tarjeta = (a, d) => `<button class="tarjeta${d ? " destacada" : ""}" onclick="ir('#aviso/${encodeURIComponent(a.id)}')">
+      <span class="etiqueta">${esc(unir(nombreTipo(a.tipo), a.proyecto, nombreEstado(a.estado)))}</span>
+      <span class="tit-tarjeta">${esc(a.titulo)}</span>
+      ${a.fecha ? `<span class="pequeno">${esc(fechaCorta(a.fecha))}</span>` : ""}</button>`;
+  let h = `<div class="lista">`;
+  if (E.error) h += `<div class="error">${esc(E.error)}</div>`;
+  if (!E.avisos.length && !E.cargando && !E.error) h += `<div class="vacio">Kumi no tiene nada para ti.</div>`;
+  if (pend.length) h += `<div class="titular">Esperan tu respuesta (${pend.length})</div>` + pend.map(a => tarjeta(a, true)).join("");
+  if (resto.length) h += `<div class="titular">Historial</div>` + resto.map(a => tarjeta(a, false)).join("");
+  return h + `</div>`;
+}
+
+function htmlAviso(a) {
+  const borrador = E.borradores[a.id] || "";
+  let h = `<div class="detalle">
+    <div class="tipo-estado">${esc(unir(nombreTipo(a.tipo), nombreEstado(a.estado)))}</div>
+    <h2>${esc(a.titulo)}</h2>`;
+  const chips = [a.tarea, a.riesgo && "Riesgo " + a.riesgo, a.fecha && fechaCorta(a.fecha)].filter(Boolean);
+  if (chips.length) h += `<div class="chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>`;
+  if (a.rama) h += `<div class="rama mono">${esc(a.rama)}</div>`;
+  if (a.resumen) h += `<hr><div class="resumen">${esc(a.resumen)}</div>`;
+  if (a.tieneDiff) h += `<button class="btn lleno" onclick="ir('#aviso/${encodeURIComponent(a.id)}/cambios')">Ver los cambios</button>`;
+  if (a.enlace) h += `<a class="btn borde" href="${esc(a.enlace)}" target="_blank" rel="noopener">${a.tipo === "pr" ? "Abrir la PR" : "Abrir enlace"}</a>`;
+  if (a.respuesta) h += `<hr><div class="sub-tit">Tu respuesta</div><div class="resumen">${esc(a.respuesta)}</div>`;
+  if (esperaRespuesta(a)) {
+    h += `<hr><div class="campo"><label for="comentario">${a.tipo === "pregunta" ? "Respuesta" : "Comentario (opcional)"}</label>
+      <textarea id="comentario" rows="3">${esc(borrador)}</textarea></div>`;
+    if (E.error) h += `<div class="error">${esc(E.error)}</div>`;
+    if (a.tipo === "pregunta") {
+      h += `<button class="btn lleno" data-accion="responder" data-necesita>Responder</button>`;
+    } else {
+      h += `<button class="btn lleno" data-accion="aprobar">Aprobar</button>
+        <div class="fila"><button class="btn borde" data-accion="cambios" data-necesita>Pedir cambios</button>
+        <button class="btn borde" data-accion="rechazar">Rechazar</button></div>
+        <div class="ayuda" id="ayuda-cambios">Para pedir cambios, escribe qué hay que cambiar.</div>`;
+    }
+  } else if (a.estado === "pendiente" && a.tipo === "terminada") {
+    h += `<button class="btn texto" data-accion="vista">Marcar como vista</button>`;
+  }
+  return h + `</div>`;
+}
+
+function conectarAviso(a) {
+  const ta = $("comentario");
+  const actualizar = () => {
+    const vacio = !ta || !ta.value.trim();
+    document.querySelectorAll("[data-accion]").forEach(b => { b.disabled = E.enviando || (b.hasAttribute("data-necesita") && vacio); });
+    const ay = $("ayuda-cambios"); if (ay) ay.classList.toggle("oculto", !vacio);
+  };
+  if (ta) ta.addEventListener("input", () => { E.borradores[a.id] = ta.value; actualizar(); });
+  document.querySelectorAll("[data-accion]").forEach(b => b.addEventListener("click", () => responder(a, b.dataset.accion, ta ? ta.value : "")));
+  actualizar();
+}
+
+function htmlDiff() {
+  const d = E.diff;
+  if (d.cargando) return `<div class="cargando"><div class="circulo"></div></div>`;
+  if (d.error) return `<div class="vacio error">${esc(d.error)}</div>`;
+  if (!d.texto.trim()) return `<div class="vacio">Kumi no mandó los cambios con esta PR.</div>`;
+  const lineas = d.texto.split("\n");
+  const fich = lineas.filter(l => l.startsWith("diff --git")).length;
+  const mas = lineas.filter(l => l.startsWith("+") && !l.startsWith("+++")).length;
+  const menos = lineas.filter(l => l.startsWith("-") && !l.startsWith("---")).length;
+  const partes = [`<div class="diff mono"><div class="resumen-diff" style="font-family:inherit">${fich} ${fich === 1 ? "fichero" : "ficheros"} · +${mas} −${menos}</div>`];
+  for (const l of lineas) {
+    if (l.startsWith("diff --git")) { const i = l.indexOf(" b/"); partes.push(`<div class="fichero">${esc(i >= 0 ? l.slice(i + 3) : l.slice(11))}</div>`); continue; }
+    if (/^(\+\+\+|---|index |new file|deleted file)/.test(l)) continue;
+    const cls = l.startsWith("@@") ? "bloque" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "";
+    partes.push(`<div class="linea ${cls}">${esc(l) || " "}</div>`);
+  }
+  return partes.join("") + `</div>`;
+}
+
+function htmlTareas() {
+  if (!E.cargado && E.cargando) return `<div class="cargando"><div class="circulo"></div></div>`;
+  let h = `<div class="lista tareas">`;
+  if (E.error) h += `<div class="error">${esc(E.error)}</div>`;
+  if (!E.tareas.length && !E.cargando && !E.error) h += `<div class="vacio">No hay tareas.</div>`;
+  h += E.tareas.map(t => `<a class="tarjeta" ${t.url ? `href="${esc(t.url)}" target="_blank" rel="noopener"` : ""} style="text-decoration:none">
+      <span class="tit-tarjeta">${esc(t.titulo)}</span>
+      ${unir(t.estado, t.proyecto, fechaCorta(t.actualizada)) ? `<span class="pequeno medio">${esc(unir(t.estado, t.proyecto, fechaCorta(t.actualizada)))}</span>` : ""}</a>`).join("");
+  return h + `</div>`;
+}
+
+function htmlNueva() {
+  const b = E.borradores.nueva || {};
+  return `<form class="detalle" id="form-nueva">
+    <div class="campo"><label for="n-titulo">Qué tiene que hacer Kumi</label><textarea id="n-titulo" rows="1">${esc(b.titulo)}</textarea></div>
+    <div class="campo"><label for="n-proyecto">Proyecto (opcional)</label><input id="n-proyecto" value="${esc(b.proyecto)}"></div>
+    <div class="campo"><label for="n-desc">Detalles (opcional)</label><textarea id="n-desc" rows="5">${esc(b.descripcion)}</textarea></div>
+    ${E.error ? `<div class="error">${esc(E.error)}</div>` : ""}
+    <button class="btn lleno" id="btn-crear" type="submit">Crear tarea</button>
+    <div class="ayuda">Se guarda en la base «Tareas» de Notion y Kumi la recoge como las demás.</div>
+  </form>`;
+}
+
+function conectarNueva() {
+  const t = $("n-titulo"), p = $("n-proyecto"), d = $("n-desc"), btn = $("btn-crear");
+  const act = () => {
+    E.borradores.nueva = { titulo: t.value, proyecto: p.value, descripcion: d.value };
+    btn.disabled = E.enviando || !t.value.trim();
+  };
+  [t, p, d].forEach(x => x.addEventListener("input", act));
+  $("form-nueva").addEventListener("submit", ev => { ev.preventDefault(); if (!btn.disabled) crearTarea(t.value, d.value, p.value); });
+  act(); t.focus();
+}
+
+function htmlAjustes() {
+  return `<div class="detalle">
+    <div style="font-size:16px;font-weight:500">Conexión con n8n</div>
+    <div style="font-size:14px">La web habla con el flujo «Kumi Tasks» de tu n8n con la misma clave que la app. La clave va cifrada en la página y se abre con tu contraseña.</div>
+    <div class="campo"><label>Dirección base</label><input value="${esc(C.base)}" readonly></div>
+    <button class="btn borde" id="btn-salir">Cerrar sesión en este navegador</button>
+    <hr>
+    <div class="sub-tit">Versión</div>
+    <div style="font-size:14px">Kumi Tasks web. La app Android está en DracApps.</div>
+  </div>`;
+}
+
+function conectarAjustes() {
+  $("btn-salir").addEventListener("click", () => {
+    guardar(GUARDADA, null); E.clave = null; E.avisos = []; E.tareas = []; E.cargado = false; ir("#avisos"); pintar();
+  });
+}
+
+let temporizador;
+function snack(texto) {
+  const s = $("snack"); s.textContent = texto; s.classList.remove("oculto");
+  s.style.bottom = $("nav").classList.contains("oculto") ? "calc(24px + env(safe-area-inset-bottom))" : "";
+  clearTimeout(temporizador); temporizador = setTimeout(() => s.classList.add("oculto"), 3500);
+}
+
+// --- Acciones -------------------------------------------------------------
+async function refrescar() {
+  if (!E.clave || E.cargando) return;
+  E.cargando = true; E.error = null; pintar();
+  try {
+    const [avisos, tareas] = await Promise.all([llamar("GET", "/avisos"), llamar("GET", "/tareas")]);
+    E.avisos = avisos; E.tareas = tareas; E.cargado = true;
+  } catch (e) {
+    E.error = e.message || "Error de red";
+    if (/rechazado la clave/.test(E.error)) { guardar(GUARDADA, null); E.clave = null; }
+  }
+  E.cargando = false; pintar();
+}
+
+async function cargarDiff(id) {
+  if (E.diff.id === id && !E.diff.error && !E.diff.cargando) return;
+  E.diff = { id, cargando: true, texto: "", error: null }; pintar();
+  try { E.diff = { id, cargando: false, texto: (await llamar("GET", "/avisos/diff?id=" + encodeURIComponent(id))).diff || "", error: null }; }
+  catch (e) { E.diff = { id, cargando: false, texto: "", error: e.message || "No se pudo cargar el diff" }; }
+  pintar();
+}
+
+async function responder(a, accion, comentario) {
+  E.enviando = true; E.error = null; pintar();
+  try {
+    await llamar("POST", "/avisos/respuesta", { id: a.id, accion, comentario: comentario.trim() });
+    a.estado = { aprobar: "aprobada", rechazar: "rechazada", cambios: "cambios", responder: "respondida" }[accion] || "vista";
+    a.respuesta = comentario.trim();
+    delete E.borradores[a.id];
+    E.enviando = false; snack("Enviado a Kumi"); ir("#avisos");
+  } catch (e) { E.enviando = false; E.error = e.message || "No se pudo enviar"; pintar(); }
+}
+
+async function crearTarea(titulo, descripcion, proyecto) {
+  E.enviando = true; E.error = null; pintar();
+  try {
+    const t = await llamar("POST", "/tareas", { titulo: titulo.trim(), descripcion: descripcion.trim(), proyecto: proyecto.trim() });
+    E.tareas = [t, ...E.tareas]; delete E.borradores.nueva;
+    E.enviando = false; snack("Tarea creada"); ir("#tareas");
+  } catch (e) { E.enviando = false; E.error = e.message || "No se pudo crear"; pintar(); }
+}
+
+// --- Arranque -------------------------------------------------------------
+$("form-candado").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = $("btn-entrar"); btn.disabled = true; btn.textContent = "Comprobando…";
+  try {
+    E.clave = await abrirCandado($("contrasena").value);
+    guardar(GUARDADA, E.clave);
+    $("contrasena").value = ""; $("error-candado").classList.add("oculto");
+    pintar(); refrescar();
+  } catch {
+    $("error-candado").classList.remove("oculto");
+  }
+  btn.disabled = false; btn.textContent = "Entrar";
+});
+$("btn-volver").addEventListener("click", volver);
+$("btn-refrescar").addEventListener("click", refrescar);
+$("fab").addEventListener("click", () => ir("#nueva"));
+document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => ir("#" + b.dataset.seccion)));
+addEventListener("hashchange", () => {
+  E.error = null;
+  const r = ruta();
+  if (r.seccion === "aviso" && r.extra === "cambios") cargarDiff(r.id);
+  pintar(); scrollTo(0, 0);
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refrescar(); });
+setInterval(() => { if (document.visibilityState === "visible") refrescar(); }, 5 * 60 * 1000);
+
+pintar();
+if (E.clave) { const r = ruta(); if (r.seccion === "aviso" && r.extra === "cambios") cargarDiff(r.id); refrescar(); }
+</script>
+</body>
+</html>
